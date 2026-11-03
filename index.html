@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Repasse - Equipe de Instalação</title>
+    <title>Calculadora Aurora Serviços | Orçamento e Pagamento da Equipe</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -49,21 +49,28 @@
 
             <div data-html2canvas-ignore="true" class="w-full md:w-auto flex flex-col sm:flex-row items-end sm:items-center gap-2">
                 <!-- Botão Cliente -->
-                <button id="btn-gerar-pdf-cliente" class="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-xl flex justify-center items-center transition-colors shadow-md text-sm">
+                <button type="button" id="btn-gerar-pdf-cliente" class="w-full sm:w-auto bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-xl flex justify-center items-center transition-colors shadow-md text-sm">
                     <i data-lucide="file-text" class="w-4 h-4 mr-2" id="pdf-icon-cliente-normal"></i>
                     <i data-lucide="loader-2" class="w-4 h-4 mr-2 animate-spin hidden" id="pdf-icon-cliente-loading"></i>
                     <span id="pdf-btn-cliente-text">PDF Cliente</span>
                 </button>
                 
                 <!-- Botão Equipe -->
-                <button id="btn-gerar-pdf-interno" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 px-4 rounded-xl flex justify-center items-center transition-colors shadow-md text-sm">
+                <button type="button" id="btn-gerar-pdf-interno" class="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 px-4 rounded-xl flex justify-center items-center transition-colors shadow-md text-sm">
                     <i data-lucide="download" class="w-4 h-4 mr-2" id="pdf-icon-interno-normal"></i>
                     <i data-lucide="loader-2" class="w-4 h-4 mr-2 animate-spin hidden" id="pdf-icon-interno-loading"></i>
                     <span id="pdf-btn-interno-text">PDF Equipe</span>
                 </button>
+                <button type="button" id="btn-nova-proposta" class="w-full sm:w-auto bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 px-4 rounded-xl flex justify-center items-center transition-colors text-sm">
+                    <i data-lucide="file-plus-2" class="w-4 h-4 mr-2"></i>
+                    <span>Nova proposta</span>
+                </button>
+                <span id="storage-status" class="text-xs text-slate-300 sm:ml-1" aria-live="polite">Salvamento local automático</span>
             </div>
             <span id="pdf-error" class="text-red-400 text-xs hidden w-full text-right sm:text-center mt-1">Erro no PDF.</span>
         </div>
+
+        <div id="validation-warning" data-html2canvas-ignore="true" role="alert" aria-live="polite" class="hidden bg-amber-50 border border-amber-300 text-amber-900 text-sm rounded-xl p-3"></div>
 
         <!-- DADOS DO CLIENTE -->
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 break-inside-avoid">
@@ -85,24 +92,24 @@
             <div class="edit-view flex flex-col space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">Cliente Final</label>
+                        <label for="in-clienteNome" class="block text-xs font-semibold text-slate-500 mb-1">Cliente Final</label>
                         <input type="text" id="in-clienteNome" class="w-full p-2 bg-slate-50 border-b-2 border-slate-200 focus:border-blue-500 outline-none text-slate-700 font-medium input-calc" placeholder="Nome do cliente">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">Endereço da Obra</label>
+                        <label for="in-clienteEndereco" class="block text-xs font-semibold text-slate-500 mb-1">Endereço da Obra</label>
                         <input type="text" id="in-clienteEndereco" class="w-full p-2 bg-slate-50 border-b-2 border-slate-200 focus:border-blue-500 outline-none text-slate-700 font-medium input-calc" placeholder="Rua, número">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">Loja Parceira</label>
+                        <label for="in-clienteLoja" class="block text-xs font-semibold text-slate-500 mb-1">Loja Parceira</label>
                         <input type="text" id="in-clienteLoja" class="w-full p-2 bg-slate-50 border-b-2 border-slate-200 focus:border-blue-500 outline-none text-slate-700 font-medium input-calc" placeholder="Loja vendedora">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">Local Referência</label>
+                        <label for="in-local" class="block text-xs font-semibold text-slate-500 mb-1">Local Referência</label>
                         <input type="text" id="in-local" class="w-full p-2 bg-slate-50 border-b-2 border-slate-200 focus:border-blue-500 outline-none text-slate-700 font-medium input-calc" placeholder="Ex: Shopping X">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 mb-1">Observações (Opcional)</label>
+                    <label for="in-observacoes" class="block text-xs font-semibold text-slate-500 mb-1">Observações (Opcional)</label>
                     <textarea id="in-observacoes" rows="2" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg focus:border-blue-500 outline-none text-slate-700 font-medium input-calc" placeholder="Detalhes sobre a obra, horários permitidos, particularidades do local..."></textarea>
                 </div>
             </div>
@@ -127,36 +134,36 @@
                     <div class="edit-view flex-col space-y-4">
                         <div class="flex flex-col sm:flex-row gap-2 bg-slate-50 p-3 rounded-lg border border-slate-100">
                             <div class="flex-1">
-                                <label class="block text-xs text-slate-500 mb-1">Perímetro Lona (m)</label>
-                                <input type="number" id="in-medidaLona" class="w-full p-2 bg-white border border-slate-200 rounded input-calc">
+                                <label for="in-medidaLona" class="block text-xs text-slate-500 mb-1">Perímetro Lona (m)</label>
+                                <input type="number" id="in-medidaLona" class="w-full p-2 bg-white border border-slate-200 rounded input-calc" min="0" step="0.01">
                             </div>
                             <div class="w-24">
-                                <label class="block text-xs text-slate-500 mb-1">R$/m</label>
-                                <input type="number" id="in-valorLona" value="60" class="w-full p-2 bg-white border border-slate-200 rounded input-calc">
+                                <label for="in-valorLona" class="block text-xs text-slate-500 mb-1">R$/m</label>
+                                <input type="number" id="in-valorLona" value="60" class="w-full p-2 bg-white border border-slate-200 rounded input-calc" min="0" step="0.01">
                             </div>
                             <div class="w-28 text-right font-bold text-slate-700 pt-6 out-receitaLona">R$ 0,00</div>
                         </div>
 
                         <div class="flex flex-col sm:flex-row gap-2 bg-slate-50 p-3 rounded-lg border border-slate-100">
                             <div class="flex-1">
-                                <label class="block text-xs text-slate-500 mb-1">Fita LED (m)</label>
-                                <input type="number" id="in-metragemLed" class="w-full p-2 bg-white border border-slate-200 rounded input-calc">
+                                <label for="in-metragemLed" class="block text-xs text-slate-500 mb-1">Fita LED (m)</label>
+                                <input type="number" id="in-metragemLed" class="w-full p-2 bg-white border border-slate-200 rounded input-calc" min="0" step="0.01">
                             </div>
                             <div class="w-24">
-                                <label class="block text-xs text-slate-500 mb-1">R$/m</label>
-                                <input type="number" id="in-valorLed" value="25" class="w-full p-2 bg-white border border-slate-200 rounded input-calc">
+                                <label for="in-valorLed" class="block text-xs text-slate-500 mb-1">R$/m</label>
+                                <input type="number" id="in-valorLed" value="25" class="w-full p-2 bg-white border border-slate-200 rounded input-calc" min="0" step="0.01">
                             </div>
                             <div class="w-28 text-right font-bold text-slate-700 pt-6 out-receitaLed">R$ 0,00</div>
                         </div>
 
                         <div class="flex flex-col sm:flex-row gap-2 bg-slate-50 p-3 rounded-lg border border-slate-100">
                             <div class="flex-1">
-                                <label class="block text-xs text-slate-500 mb-1">Qtd. Fontes</label>
-                                <input type="number" id="in-qtdFontes" class="w-full p-2 bg-white border border-slate-200 rounded input-calc">
+                                <label for="in-qtdFontes" class="block text-xs text-slate-500 mb-1">Qtd. Fontes</label>
+                                <input type="number" id="in-qtdFontes" class="w-full p-2 bg-white border border-slate-200 rounded input-calc" min="0" step="1">
                             </div>
                             <div class="w-24">
-                                <label class="block text-xs text-slate-500 mb-1">R$/un</label>
-                                <input type="number" id="in-valorFonte" value="50" class="w-full p-2 bg-white border border-slate-200 rounded input-calc">
+                                <label for="in-valorFonte" class="block text-xs text-slate-500 mb-1">R$/un</label>
+                                <input type="number" id="in-valorFonte" value="50" class="w-full p-2 bg-white border border-slate-200 rounded input-calc" min="0" step="0.01">
                             </div>
                             <div class="w-28 text-right font-bold text-slate-700 pt-6 out-receitaFontes">R$ 0,00</div>
                         </div>
@@ -180,18 +187,26 @@
                     </div>
 
                     <div class="edit-view space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-slate-50 border rounded-xl">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4 bg-slate-50 border rounded-xl">
                             <div>
-                                <label class="block text-xs text-slate-500 mb-1">Km Total</label>
-                                <input type="number" id="in-distanciaKm" class="w-full p-2 border rounded input-calc">
+                                <label for="in-distanciaKm" class="block text-xs text-slate-500 mb-1">Km total (ida e volta)</label>
+                                <input type="number" id="in-distanciaKm" min="0" step="0.1" class="w-full p-2 border rounded input-calc">
                             </div>
                             <div>
-                                <label class="block text-xs text-slate-500 mb-1">Combustível R$</label>
-                                <input type="number" id="in-precoCombustivel" value="5.80" step="0.1" class="w-full p-2 border rounded input-calc">
+                                <label for="in-precoCombustivel" class="block text-xs text-slate-500 mb-1">Combustível (R$/L)</label>
+                                <input type="number" id="in-precoCombustivel" value="5.80" min="0" step="0.01" class="w-full p-2 border rounded input-calc">
                             </div>
                             <div>
-                                <label class="block text-xs text-slate-500 mb-1">Km/L (Média)</label>
-                                <input type="number" id="in-consumoVeiculo" value="10.0" step="0.1" class="w-full p-2 border rounded input-calc">
+                                <label for="in-consumoVeiculo" class="block text-xs text-slate-500 mb-1">Consumo (km/L)</label>
+                                <input type="number" id="in-consumoVeiculo" value="10.0" min="0" step="0.1" class="w-full p-2 border rounded input-calc">
+                            </div>
+                            <div>
+                                <label for="in-custoKmAdicional" class="block text-xs text-slate-500 mb-1">Extra por km (R$/km)</label>
+                                <input type="number" id="in-custoKmAdicional" value="0" min="0" step="0.01" class="w-full p-2 border rounded input-calc">
+                            </div>
+                            <div>
+                                <label for="in-pedagiosEstacionamento" class="block text-xs text-slate-500 mb-1">Pedágio/estacion. (R$)</label>
+                                <input type="number" id="in-pedagiosEstacionamento" value="0" min="0" step="0.01" class="w-full p-2 border rounded input-calc">
                             </div>
                         </div>
                     </div>
@@ -209,12 +224,12 @@
                     </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs text-slate-500 mb-1">Alimentação R$</label>
-                            <input type="number" id="in-custoAlimentacao" class="w-full p-2 bg-slate-50 border rounded input-calc">
+                            <label for="in-custoAlimentacao" class="block text-xs text-slate-500 mb-1">Alimentação R$</label>
+                            <input type="number" id="in-custoAlimentacao" class="w-full p-2 bg-slate-50 border rounded input-calc" min="0" step="0.01">
                         </div>
                         <div>
-                            <label class="block text-xs text-slate-500 mb-1">Insumos Extras R$</label>
-                            <input type="number" id="in-custoInsumos" class="w-full p-2 bg-slate-50 border rounded input-calc">
+                            <label for="in-custoInsumos" class="block text-xs text-slate-500 mb-1">Insumos Extras R$</label>
+                            <input type="number" id="in-custoInsumos" class="w-full p-2 bg-slate-50 border rounded input-calc" min="0" step="0.01">
                         </div>
                     </div>
                 </div>
@@ -229,56 +244,107 @@
                     <p class="text-xs text-emerald-100 mt-2">Mão de Obra + Deslocamento somados.</p>
                 </div>
 
-                <!-- Balanço -->
+                <!-- Balanço Financeiro -->
                 <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg break-inside-avoid">
-                    <h2 class="text-lg font-bold mb-4 text-slate-100 flex items-center border-b border-slate-800 pb-2">
-                        Balanço Financeiro
-                    </h2>
-                    
+                    <h2 class="text-lg font-bold mb-4 text-slate-100 flex items-center border-b border-slate-800 pb-2">Balanço Financeiro</h2>
+
                     <div class="space-y-3 mb-4 text-sm">
-                        <div class="flex justify-between"><span class="text-slate-400">Orçamento Total:</span><span class="text-emerald-400 out-valorTotalOrcamento"></span></div>
-                        <div class="flex justify-between"><span class="text-slate-400">(-) Custo Deslocamento:</span><span class="text-blue-400 out-custoCarroNegativo"></span></div>
-                        <div id="row-despesas-extras" class="flex justify-between"><span class="text-slate-400">(-) Alimentação/Insumos:</span><span class="text-red-400 out-despesasExtrasNegativo"></span></div>
-                        <div class="flex justify-between pt-2 border-t border-slate-800"><span class="font-bold">Lucro Líquido:</span><span id="out-sobraLiquidaColor" class="font-bold out-sobraLiquida"></span></div>
+                        <div class="flex justify-between gap-4"><span class="text-slate-400">Orçamento total:</span><span class="text-emerald-400 font-semibold out-valorTotalOrcamento"></span></div>
+                        <div class="flex justify-between gap-4"><span class="text-slate-400">(-) Custo de deslocamento:</span><span class="text-blue-400 out-custoCarroNegativo"></span></div>
+                        <div id="row-despesas-extras" class="flex justify-between gap-4"><span class="text-slate-400">(-) Alimentação e insumos:</span><span class="text-red-400 out-despesasExtrasNegativo"></span></div>
+                        <div class="flex justify-between gap-4"><span class="text-slate-400">(-) Pagamento total da equipe:</span><span class="text-red-300 out-pagamentoEquipeNegativo"></span></div>
+                        <div class="flex justify-between gap-4 pt-2 border-t border-slate-800"><span class="font-bold">Resultado antes da reserva:</span><span id="out-sobraLiquidaColor" class="font-bold out-sobraLiquida"></span></div>
                     </div>
 
-                    <div class="pt-2 border-t border-slate-800 mt-4 edit-view flex items-center space-x-2">
-                        <div class="w-16">
-                            <label class="text-xs text-slate-500 block mb-1">Reserva %</label>
-                            <input type="number" id="in-taxaReserva" value="5" class="w-full p-1 bg-slate-800 border border-slate-700 rounded text-center input-calc">
+                    <div class="pt-3 border-t border-slate-800 mt-4 edit-view flex items-center gap-3">
+                        <div class="w-24">
+                            <label for="in-taxaReserva" class="text-xs text-slate-300 block mb-1">Reserva de caixa (%)</label>
+                            <input type="number" id="in-taxaReserva" value="5" min="0" max="100" step="0.1" class="w-full p-2 bg-slate-800 border border-slate-700 rounded text-center input-calc">
                         </div>
-                        <div class="flex-1 flex justify-between p-2 mt-4"><span class="text-xs text-slate-400">Fundo Caixa:</span><span class="text-indigo-400 out-valorReserva"></span></div>
+                        <div class="flex-1 flex flex-col justify-center p-2">
+                            <span class="text-xs text-slate-400">Valor reservado</span>
+                            <span class="text-indigo-300 font-semibold out-valorReserva"></span>
+                        </div>
+                    </div>
+                    <div class="pdf-view pdf-view-block hidden mt-3 pt-3 border-t border-slate-800 text-sm">
+                        <div class="flex justify-between gap-4"><span class="text-slate-400">Reserva de caixa (<span class="out-taxaReservaText"></span>%):</span><span class="text-indigo-300 font-semibold out-valorReserva"></span></div>
                     </div>
 
                     <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 mt-4 text-center">
-                        <p class="text-slate-400 text-xs mb-1 uppercase">Montante Limpo (<span class="out-qtdEquipeText"></span> Partes)</p>
+                        <p class="text-slate-300 text-xs mb-1 uppercase">Saldo após a reserva</p>
                         <p class="text-2xl font-black text-emerald-400 out-valorParaDividir"></p>
                     </div>
                 </div>
 
-                <!-- Repasse -->
+                <!-- Pagamento da Equipe por Metro Quadrado -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-emerald-500 border-t-4 break-inside-avoid">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-lg font-bold">Repasse Final</h2>
-                        <div class="flex items-center space-x-2 bg-slate-100 p-2 rounded-lg edit-view">
-                            <label class="text-xs font-semibold">Tamanho Equipe:</label>
-                            <input type="number" id="in-qtdEquipe" value="3" min="1" class="w-16 p-1 text-center bg-white border rounded input-calc">
+                    <div class="mb-4">
+                        <h2 class="text-lg font-bold">Pagamento da Equipe</h2>
+                        <p class="text-sm text-slate-500 mt-1">Defina a área, o valor por m² pago a cada instalador e a quantidade de pessoas. O valor calculado por m² é individual e não será dividido.</p>
+                    </div>
+
+                    <div class="edit-view grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-slate-50 border border-slate-200 rounded-xl mb-4">
+                        <div>
+                            <label for="in-areaM2" class="block text-xs font-semibold text-slate-600 mb-1">Área instalada (m²)</label>
+                            <input type="number" id="in-areaM2" min="0" step="0.01" value="0" class="w-full p-2 bg-white border border-slate-200 rounded input-calc" aria-describedby="help-areaM2">
+                            <p id="help-areaM2" class="text-xs text-slate-400 mt-1">Área total do serviço</p>
+                        </div>
+                        <div>
+                            <label for="in-valorM2" class="block text-xs font-semibold text-slate-600 mb-1">Valor individual por m² (R$)</label>
+                            <input type="number" id="in-valorM2" min="0" step="0.01" value="0" class="w-full p-2 bg-white border border-slate-200 rounded input-calc">
+                        </div>
+                        <div>
+                            <label for="in-qtdEquipe" class="block text-xs font-semibold text-slate-600 mb-1">Pessoas na instalação</label>
+                            <input type="number" id="in-qtdEquipe" value="3" min="1" max="50" step="1" class="w-full p-2 bg-white border border-slate-200 rounded input-calc">
                         </div>
                     </div>
 
-                    <div id="container-parceiros" class="space-y-3"></div>
+                    <div class="pdf-view pdf-view-block hidden grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-slate-50 rounded-xl mb-4">
+                        <div><span class="block text-xs text-slate-500">Área instalada</span><span class="font-bold out-areaM2"></span><span class="text-sm"> m²</span></div>
+                        <div><span class="block text-xs text-slate-500">Valor individual por m²</span><span class="font-bold out-valorM2"></span></div>
+                        <div><span class="block text-xs text-slate-500">Pessoas na instalação</span><span class="font-bold out-qtdEquipeText"></span></div>
+                    </div>
 
-                    <div class="flex flex-col p-4 bg-blue-50 rounded-xl mt-4">
-                        <div class="flex justify-between mb-2"><p class="font-black text-blue-900">Seu Repasse</p><span class="font-black text-xl text-blue-700 out-totalSeuRepasse"></span></div>
-                        <div class="text-xs text-blue-700 border-t border-blue-200 pt-2 space-y-1">
-                            <div class="flex justify-between"><span>Cota (<span class="out-fracaoEquipe"></span>):</span><span class="font-semibold out-cotaIndividual"></span></div>
-                            <div class="flex justify-between"><span>Reembolso (Despesas):</span><span class="font-bold out-totalReembolsos"></span></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-4 bg-emerald-50 border border-emerald-100 rounded-xl">
+                            <span class="block text-xs font-semibold uppercase tracking-wide text-emerald-800">Total a pagar à equipe</span>
+                            <span class="block text-2xl font-black text-emerald-700 out-totalPagamentoEquipe"></span>
+                            <span class="block text-xs text-emerald-700 mt-1">Pagamento individual × número de instaladores</span>
+                        </div>
+                        <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                            <span class="block text-xs font-semibold uppercase tracking-wide text-blue-800">Pagamento individual por instalador</span>
+                            <span class="block text-2xl font-black text-blue-700 out-cotaIndividual"></span>
+                            <span class="block text-xs text-blue-700 mt-1">Área × valor por m². Cada instalador recebe esse valor integralmente.</span>
                         </div>
                     </div>
-                    
-                    <div id="alert-prejuizo" class="mt-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg text-center font-semibold hidden">Prejuízo! A mão de obra não cobre os custos.</div>
+
+                    <div class="mt-4">
+                        <h3 class="text-sm font-bold text-slate-700 mb-2">Detalhamento por instalador</h3>
+                        <div id="container-parceiros" class="space-y-2"></div>
+                    </div>
+
+                    <div class="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
+                        <div class="flex justify-between items-start gap-3 mb-2">
+                            <p class="font-black text-blue-900">Seu repasse estimado</p>
+                            <span class="font-black text-xl text-blue-700 out-totalSeuRepasse"></span>
+                        </div>
+                        <div class="edit-view text-xs text-blue-800 mb-3">
+                            <label class="inline-flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="in-reembolsarDespesas" class="input-calc" checked>
+                                <span>Incluir reembolso das despesas operacionais no seu repasse</span>
+                            </label>
+                        </div>
+                        <div class="pdf-view pdf-view-block hidden text-xs text-blue-800 mb-3">
+                            Reembolso de despesas operacionais incluído no repasse: <span class="out-reembolsarDespesasText font-bold"></span>
+                        </div>
+                        <div class="text-xs text-blue-800 border-t border-blue-200 pt-2 space-y-1">
+                            <div class="flex justify-between gap-3"><span>Despesas operacionais (se pagas por você):</span><span class="font-bold out-totalReembolsos"></span></div>
+                            <div class="flex justify-between gap-3"><span>Saldo disponível após reserva:</span><span class="font-semibold out-valorParaDividir"></span></div>
+                        </div>
+                    </div>
+
+                    <div id="alert-prejuizo" class="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg text-center font-semibold hidden">Atenção: o orçamento não cobre todos os custos e o pagamento previsto da equipe. Revise os valores antes de confirmar.</div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -288,7 +354,7 @@
     <!-- TEMPLATE ESCONDIDO A4 (PDF DO CLIENTE) -->
     <!-- ESTE BLOCO TEM 794px FIXOS PARA GARANTIR 1 PÁGINA PERFEITA -->
     <!-- ========================================== -->
-    <div id="template-pdf-cliente" class="hidden bg-white mx-auto shadow-2xl" style="width: 794px; min-height: 1123px; padding: 40px; box-sizing: border-box;">
+    <div id="template-pdf-cliente" class="hidden bg-white mx-auto shadow-2xl" style="width: 794px; min-height: 1123px; padding: 40px; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere;">
         
         <!-- Cabeçalho Proposta -->
         <div class="flex justify-between items-end border-b-2 border-slate-200 pb-6 mb-8">
@@ -388,202 +454,399 @@
     </div>
 
     <script>
-        lucide.createIcons();
-        const dataHoje = new Date().toLocaleDateString('pt-BR');
-        document.getElementById('tpl-data').textContent = dataHoje;
-
         const formatadorMoeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-        function getNum(id) { const val = parseFloat(document.getElementById(id).value); return isNaN(val) ? 0 : val; }
+        const formatadorNumero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+        const inputIdsNumericos = [
+            'in-medidaLona', 'in-valorLona', 'in-metragemLed', 'in-valorLed',
+            'in-qtdFontes', 'in-valorFonte', 'in-distanciaKm', 'in-precoCombustivel',
+            'in-consumoVeiculo', 'in-custoKmAdicional', 'in-pedagiosEstacionamento',
+            'in-custoAlimentacao', 'in-custoInsumos', 'in-taxaReserva', 'in-areaM2', 'in-valorM2', 'in-qtdEquipe'
+        ];
+        let exportandoPdf = false;
 
-        function updateOutText(className, text) {
-            document.querySelectorAll('.' + className).forEach(el => {
-                if(el.tagName === 'INPUT') el.value = text;
-                else el.textContent = text;
+        function lerNumero(id) {
+            const elemento = document.getElementById(id);
+            if (!elemento) return 0;
+            const texto = String(elemento.value ?? '').trim().replace(',', '.');
+            if (texto === '') return 0;
+            const valor = Number(texto);
+            return Number.isFinite(valor) ? valor : 0;
+        }
+
+        function getNum(id) {
+            const valor = lerNumero(id);
+            return valor < 0 ? 0 : valor;
+        }
+
+        function atualizarSaida(classe, texto) {
+            document.querySelectorAll('.' + classe).forEach(el => {
+                if (el.tagName === 'INPUT') el.value = texto;
+                else el.textContent = texto;
             });
         }
 
-        function calculate() {
-            updateOutText('out-clienteNome', document.getElementById('in-clienteNome').value || 'Não Informado');
-            updateOutText('out-clienteEndereco', document.getElementById('in-clienteEndereco').value || 'Não Informado');
-            updateOutText('out-clienteLoja', document.getElementById('in-clienteLoja').value || 'Não Informada');
-            updateOutText('out-local', document.getElementById('in-local').value || 'Não Informado');
+        function centavos(valor) {
+            return Math.round((valor + Number.EPSILON) * 100);
+        }
+
+        function moedaCentavos(valorEmCentavos) {
+            return formatadorMoeda.format(valorEmCentavos / 100);
+        }
+
+        function validarEntradas() {
+            const erros = [];
+            const mensagens = new Map();
+
+            inputIdsNumericos.forEach(id => {
+                const el = document.getElementById(id);
+                const valorTexto = String(el.value ?? '').trim().replace(',', '.');
+                const valor = valorTexto === '' ? 0 : Number(valorTexto);
+                let erro = '';
+
+                if (!Number.isFinite(valor)) {
+                    erro = 'Informe um número válido.';
+                } else if (valor < 0) {
+                    erro = 'O valor não pode ser negativo.';
+                }
+
+                if (!erro && (id === 'in-qtdEquipe' || id === 'in-qtdFontes') && !Number.isInteger(valor)) {
+                    erro = 'Informe uma quantidade inteira.';
+                }
+                if (!erro && id === 'in-qtdEquipe' && (valor < 1 || valor > 50)) {
+                    erro = 'A equipe deve ter entre 1 e 50 pessoas.';
+                }
+                if (!erro && id === 'in-taxaReserva' && valor > 100) {
+                    erro = 'A reserva deve ficar entre 0% e 100%.';
+                }
+
+                el.classList.toggle('ring-1', Boolean(erro));
+                el.classList.toggle('ring-red-500', Boolean(erro));
+                el.setAttribute('aria-invalid', erro ? 'true' : 'false');
+                if (erro) {
+                    const label = document.querySelector(`label[for="${id}"]`);
+                    mensagens.set(id, `${label ? label.textContent.trim() : id}: ${erro}`);
+                }
+            });
+
+            if (getNum('in-distanciaKm') > 0 && getNum('in-consumoVeiculo') <= 0) {
+                mensagens.set('in-consumoVeiculo', 'Km/L (Média): informe um consumo maior que zero quando houver deslocamento.');
+                document.getElementById('in-consumoVeiculo').classList.add('ring-1', 'ring-red-500');
+                document.getElementById('in-consumoVeiculo').setAttribute('aria-invalid', 'true');
+            }
+
+            const aviso = document.getElementById('validation-warning');
+            const botoes = [document.getElementById('btn-gerar-pdf-cliente'), document.getElementById('btn-gerar-pdf-interno')];
+            erros.push(...mensagens.values());
+            if (erros.length) {
+                aviso.textContent = 'Corrija os campos destacados antes de gerar um PDF: ' + erros.join(' ');
+                aviso.classList.remove('hidden');
+            } else {
+                aviso.textContent = '';
+                aviso.classList.add('hidden');
+            }
+            if (!exportandoPdf) botoes.forEach(botao => botao.disabled = erros.length > 0);
+            return erros;
+        }
+
+        function atualizarDataProposta() {
+            const agora = new Date();
+            document.getElementById('tpl-data').textContent = agora.toLocaleDateString('pt-BR');
+        }
+
+        const CHAVE_ARMAZENAMENTO = 'aurora-servicos-calculadora-v2';
+
+        function obterCamposPersistidos() {
+            return Array.from(document.querySelectorAll('.input-calc')).filter(el => el.id);
+        }
+
+        function salvarDadosLocais() {
+            const status = document.getElementById('storage-status');
+            try {
+                const dados = {};
+                obterCamposPersistidos().forEach(el => {
+                    dados[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+                });
+                localStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(dados));
+                if (status) status.textContent = 'Dados salvos neste navegador';
+                return true;
+            } catch (erro) {
+                if (status) status.textContent = 'Salvamento local indisponível';
+                return false;
+            }
+        }
+
+        function restaurarDadosLocais() {
+            const status = document.getElementById('storage-status');
+            try {
+                const salvo = localStorage.getItem(CHAVE_ARMAZENAMENTO);
+                if (!salvo) {
+                    if (status) status.textContent = 'Salvamento local automático';
+                    return;
+                }
+                const dados = JSON.parse(salvo);
+                obterCamposPersistidos().forEach(el => {
+                    if (!(el.id in dados)) return;
+                    if (el.type === 'checkbox') el.checked = Boolean(dados[el.id]);
+                    else el.value = String(dados[el.id]);
+                });
+                if (status) status.textContent = 'Última proposta restaurada';
+            } catch (erro) {
+                if (status) status.textContent = 'Salvamento local indisponível';
+            }
+        }
+
+        function iniciarNovaProposta() {
+            const confirmar = window.confirm('Iniciar uma nova proposta? Os dados atuais serão substituídos pelos valores iniciais.');
+            if (!confirmar) return;
+            const valoresPadrao = {
+                'in-clienteNome': '', 'in-clienteEndereco': '', 'in-clienteLoja': '', 'in-local': '', 'in-observacoes': '',
+                'in-medidaLona': '', 'in-valorLona': '60', 'in-metragemLed': '', 'in-valorLed': '25',
+                'in-qtdFontes': '', 'in-valorFonte': '50', 'in-distanciaKm': '', 'in-precoCombustivel': '5.80',
+                'in-consumoVeiculo': '10.0', 'in-custoKmAdicional': '0', 'in-pedagiosEstacionamento': '0',
+                'in-custoAlimentacao': '', 'in-custoInsumos': '', 'in-taxaReserva': '5', 'in-areaM2': '0',
+                'in-valorM2': '0', 'in-qtdEquipe': '3'
+            };
+            obterCamposPersistidos().forEach(el => {
+                if (el.type === 'checkbox') el.checked = el.id === 'in-reembolsarDespesas';
+                else if (el.id in valoresPadrao) el.value = valoresPadrao[el.id];
+            });
+            document.getElementById('pdf-error').classList.add('hidden');
+            try { localStorage.removeItem(CHAVE_ARMAZENAMENTO); } catch (erro) { /* armazenamento pode estar bloqueado */ }
+            calcular();
+            salvarDadosLocais();
+        }
+
+        function calcular() {
+            atualizarSaida('out-clienteNome', document.getElementById('in-clienteNome').value.trim() || 'Não Informado');
+            atualizarSaida('out-clienteEndereco', document.getElementById('in-clienteEndereco').value.trim() || 'Não Informado');
+            atualizarSaida('out-clienteLoja', document.getElementById('in-clienteLoja').value.trim() || 'Não Informada');
+            atualizarSaida('out-local', document.getElementById('in-local').value.trim() || 'Não Informado');
 
             const obsValue = document.getElementById('in-observacoes').value.trim();
-            updateOutText('out-observacoes', obsValue || '-');
-            
-            // Exibir blocos de observação apenas se houver texto
+            atualizarSaida('out-observacoes', obsValue || '-');
             document.getElementById('pdf-obs-equipe').style.display = obsValue ? 'block' : 'none';
             document.getElementById('tpl-obs-cliente').style.display = obsValue ? 'block' : 'none';
 
             const medidaLona = getNum('in-medidaLona');
             const metragemLed = getNum('in-metragemLed');
-            const qtdFontes = getNum('in-qtdFontes');
+            const qtdFontesBruta = getNum('in-qtdFontes');
+            const qtdFontes = Math.max(0, Math.floor(qtdFontesBruta));
             const distanciaKm = getNum('in-distanciaKm');
-            const taxaReserva = getNum('in-taxaReserva');
-            
-            updateOutText('out-medidaLona', medidaLona);
-            updateOutText('out-metragemLed', metragemLed);
-            updateOutText('out-qtdFontes', qtdFontes);
-            updateOutText('out-distanciaKm', distanciaKm);
+            const taxaReserva = Math.min(100, getNum('in-taxaReserva'));
+            const areaM2 = getNum('in-areaM2');
+            const valorM2 = getNum('in-valorM2');
+            const qtdEquipeBruta = lerNumero('in-qtdEquipe');
+            const qtdEquipe = Math.min(50, Math.max(1, Math.floor(qtdEquipeBruta || 1)));
 
-            // Controle de visibilidade Equipe
+            atualizarSaida('out-medidaLona', formatadorNumero.format(medidaLona));
+            atualizarSaida('out-metragemLed', formatadorNumero.format(metragemLed));
+            atualizarSaida('out-qtdFontes', formatadorNumero.format(qtdFontes));
+            atualizarSaida('out-distanciaKm', formatadorNumero.format(distanciaKm));
+            atualizarSaida('out-areaM2', formatadorNumero.format(areaM2));
+            atualizarSaida('out-valorM2', formatadorMoeda.format(valorM2));
+            atualizarSaida('out-qtdEquipeText', String(qtdEquipe));
+
             document.getElementById('pdf-lona').style.display = medidaLona > 0 ? 'flex' : 'none';
             document.getElementById('pdf-led').style.display = metragemLed > 0 ? 'flex' : 'none';
             document.getElementById('pdf-fonte').style.display = qtdFontes > 0 ? 'flex' : 'none';
-
-            // Controle de visibilidade Template Cliente
             document.getElementById('tpl-row-lona').style.display = medidaLona > 0 ? 'flex' : 'none';
             document.getElementById('tpl-row-led').style.display = metragemLed > 0 ? 'flex' : 'none';
             document.getElementById('tpl-row-fonte').style.display = qtdFontes > 0 ? 'flex' : 'none';
             document.getElementById('tpl-row-desloc').style.display = distanciaKm > 0 ? 'flex' : 'none';
 
-            // Cálculos
             const receitaLona = medidaLona * getNum('in-valorLona');
             const receitaLed = metragemLed * getNum('in-valorLed');
             const receitaFontes = qtdFontes * getNum('in-valorFonte');
             const subtotalMaoDeObra = receitaLona + receitaLed + receitaFontes;
-            
-            updateOutText('out-receitaLona', formatadorMoeda.format(receitaLona));
-            updateOutText('out-receitaLed', formatadorMoeda.format(receitaLed));
-            updateOutText('out-receitaFontes', formatadorMoeda.format(receitaFontes));
-            updateOutText('out-subtotalMaoDeObra', formatadorMoeda.format(subtotalMaoDeObra));
 
-            const litrosUsados = getNum('in-consumoVeiculo') > 0 ? distanciaKm / getNum('in-consumoVeiculo') : 0;
-            const custoCarro = litrosUsados * getNum('in-precoCombustivel');
-            
-            updateOutText('out-custoCarro', formatadorMoeda.format(custoCarro));
-            updateOutText('out-custoCarroNegativo', '-' + formatadorMoeda.format(custoCarro));
+            atualizarSaida('out-receitaLona', formatadorMoeda.format(receitaLona));
+            atualizarSaida('out-receitaLed', formatadorMoeda.format(receitaLed));
+            atualizarSaida('out-receitaFontes', formatadorMoeda.format(receitaFontes));
+            atualizarSaida('out-subtotalMaoDeObra', formatadorMoeda.format(subtotalMaoDeObra));
 
-            const valorTotalOrcamento = subtotalMaoDeObra + custoCarro;
-            updateOutText('out-valorTotalOrcamento', formatadorMoeda.format(valorTotalOrcamento));
+            const consumo = getNum('in-consumoVeiculo');
+            const litrosUsados = distanciaKm > 0 && consumo > 0 ? distanciaKm / consumo : 0;
+            const custoCombustivel = litrosUsados * getNum('in-precoCombustivel');
+            const custoAdicionalKm = distanciaKm * getNum('in-custoKmAdicional');
+            const custoPedagios = getNum('in-pedagiosEstacionamento');
+            const custoCarro = Math.round((custoCombustivel + custoAdicionalKm + custoPedagios) * 100) / 100;
+            atualizarSaida('out-custoCarro', formatadorMoeda.format(custoCarro));
+            atualizarSaida('out-custoCarroNegativo', '-' + formatadorMoeda.format(custoCarro));
+
+            const valorTotalOrcamento = Math.round((subtotalMaoDeObra + custoCarro) * 100) / 100;
+            atualizarSaida('out-valorTotalOrcamento', formatadorMoeda.format(valorTotalOrcamento));
 
             const custoAlimentacao = getNum('in-custoAlimentacao');
             const custoInsumos = getNum('in-custoInsumos');
-            const despesasExtras = custoAlimentacao + custoInsumos;
-            const despesasOperacionais = custoCarro + despesasExtras;
-            
+            const despesasExtras = Math.round((custoAlimentacao + custoInsumos) * 100) / 100;
+            const despesasOperacionais = Math.round((custoCarro + despesasExtras) * 100) / 100;
             const rowDespesas = document.getElementById('row-despesas-extras');
-            if (despesasExtras > 0) {
-                rowDespesas.classList.remove('hidden'); rowDespesas.classList.add('flex');
-                updateOutText('out-despesasExtrasNegativo', '-' + formatadorMoeda.format(despesasExtras));
-            } else {
-                rowDespesas.classList.add('hidden'); rowDespesas.classList.remove('flex');
-            }
+            rowDespesas.classList.toggle('hidden', despesasExtras <= 0);
+            rowDespesas.classList.toggle('flex', despesasExtras > 0);
+            if (despesasExtras > 0) atualizarSaida('out-despesasExtrasNegativo', '-' + formatadorMoeda.format(despesasExtras));
 
-            const sobraLiquida = valorTotalOrcamento - despesasOperacionais;
-            const lucroPositivo = sobraLiquida > 0;
-            
-            updateOutText('out-sobraLiquida', formatadorMoeda.format(sobraLiquida));
-            const colorSobra = document.getElementById('out-sobraLiquidaColor');
-            colorSobra.className = lucroPositivo ? 'font-bold text-white out-sobraLiquida' : 'font-bold text-red-500 out-sobraLiquida';
-            
-            document.getElementById('alert-prejuizo').style.display = (!lucroPositivo && subtotalMaoDeObra > 0) ? 'block' : 'none';
+            // O valor por m² é individual: cada instalador recebe área × valor por m².
+            // Primeiro arredondamos o pagamento individual para centavos; depois somamos todas as pessoas.
+            const pagamentoIndividualCentavos = centavos(areaM2 * valorM2);
+            const totalPagamentoEquipeCentavos = pagamentoIndividualCentavos * qtdEquipe;
+            const totalPagamentoEquipe = totalPagamentoEquipeCentavos / 100;
+            atualizarSaida('out-totalPagamentoEquipe', moedaCentavos(totalPagamentoEquipeCentavos));
+            atualizarSaida('out-pagamentoEquipeNegativo', '-' + moedaCentavos(totalPagamentoEquipeCentavos));
+            atualizarSaida('out-cotaIndividual', moedaCentavos(pagamentoIndividualCentavos));
 
-            const valorReserva = lucroPositivo ? sobraLiquida * (taxaReserva / 100) : 0;
-            const valorParaDividir = lucroPositivo ? sobraLiquida - valorReserva : 0;
-            let qtdEquipe = getNum('in-qtdEquipe'); if (qtdEquipe < 1) qtdEquipe = 1; 
-            const cotaIndividual = valorParaDividir / qtdEquipe;
-            
-            updateOutText('out-valorReserva', formatadorMoeda.format(valorReserva));
-            updateOutText('out-valorParaDividir', formatadorMoeda.format(valorParaDividir));
-            updateOutText('out-cotaIndividual', formatadorMoeda.format(cotaIndividual));
-            updateOutText('out-qtdEquipeText', qtdEquipe);
-            updateOutText('out-fracaoEquipe', `1/${qtdEquipe}`);
-
+            // Cada instalador recebe o mesmo valor individual, sem dividir o pagamento por m².
             const container = document.getElementById('container-parceiros');
-            container.innerHTML = '';
-            for (let i = 1; i < qtdEquipe; i++) {
-                container.innerHTML += `
-                    <div class="flex justify-between items-center p-3 bg-slate-50 rounded-lg border">
-                        <div><p class="font-bold text-slate-700">Parceiro Instalador ${i}</p><p class="text-xs text-slate-500">1/${qtdEquipe} do Lucro</p></div>
-                        <span class="font-black text-xl text-emerald-600">${formatadorMoeda.format(cotaIndividual)}</span>
-                    </div>`;
+            container.replaceChildren();
+            if (pagamentoIndividualCentavos <= 0 || areaM2 <= 0 || valorM2 <= 0) {
+                const mensagem = document.createElement('p');
+                mensagem.className = 'text-sm text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-lg p-3';
+                mensagem.textContent = 'Informe a área instalada e o valor por m² para calcular o pagamento individual de cada instalador.';
+                container.appendChild(mensagem);
+            } else {
+                for (let i = 0; i < qtdEquipe; i++) {
+                    const linha = document.createElement('div');
+                    linha.className = 'flex justify-between items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200';
+                    const nome = document.createElement('span');
+                    nome.className = 'font-semibold text-slate-700';
+                    nome.textContent = `Instalador ${i + 1}`;
+                    const valor = document.createElement('span');
+                    valor.className = 'font-black text-emerald-700 whitespace-nowrap';
+                    valor.textContent = moedaCentavos(pagamentoIndividualCentavos);
+                    linha.append(nome, valor);
+                    container.appendChild(linha);
+                }
             }
 
-            const totalSeuRepasse = cotaIndividual + despesasOperacionais;
-            updateOutText('out-totalReembolsos', formatadorMoeda.format(despesasOperacionais));
-            updateOutText('out-totalSeuRepasse', formatadorMoeda.format(totalSeuRepasse));
+            // O lucro é calculado após deduzir custos e a remuneração total da equipe.
+            const sobraLiquida = Math.round((valorTotalOrcamento - despesasOperacionais - totalPagamentoEquipe) * 100) / 100;
+            const lucroPositivo = sobraLiquida >= 0;
+            atualizarSaida('out-sobraLiquida', formatadorMoeda.format(sobraLiquida));
+            const colorSobra = document.getElementById('out-sobraLiquidaColor');
+            colorSobra.className = lucroPositivo ? 'font-bold text-emerald-400 out-sobraLiquida' : 'font-bold text-red-400 out-sobraLiquida';
+            document.getElementById('alert-prejuizo').style.display = sobraLiquida < -0.005 ? 'block' : 'none';
+
+            const valorReserva = sobraLiquida > 0 ? Math.round(sobraLiquida * (taxaReserva / 100) * 100) / 100 : 0;
+            const saldoAposReserva = Math.round((sobraLiquida - valorReserva) * 100) / 100;
+            atualizarSaida('out-valorReserva', formatadorMoeda.format(valorReserva));
+            atualizarSaida('out-valorParaDividir', formatadorMoeda.format(saldoAposReserva));
+            atualizarSaida('out-taxaReservaText', formatadorNumero.format(taxaReserva));
+
+            const incluirReembolso = document.getElementById('in-reembolsarDespesas').checked;
+            atualizarSaida('out-reembolsarDespesasText', incluirReembolso ? 'Sim' : 'Não');
+            atualizarSaida('out-totalReembolsos', formatadorMoeda.format(despesasOperacionais));
+            const totalSeuRepasse = Math.max(0, Math.round((saldoAposReserva + (incluirReembolso ? despesasOperacionais : 0)) * 100) / 100);
+            atualizarSaida('out-totalSeuRepasse', formatadorMoeda.format(totalSeuRepasse));
+
+            const erros = validarEntradas();
+            salvarDadosLocais();
+            return erros;
         }
 
-        document.querySelectorAll('.input-calc').forEach(input => input.addEventListener('input', calculate));
-        calculate();
+        function mudarEstadoBotoesPdf(ocupado) {
+            ['cliente', 'interno'].forEach(tipo => {
+                const btn = document.getElementById(`btn-gerar-pdf-${tipo}`);
+                const estaGerandoEste = ocupado && tipo === document.body.dataset.pdfTipo;
+                btn.disabled = ocupado;
+                btn.classList.toggle('opacity-60', ocupado);
+                document.getElementById(`pdf-icon-${tipo}-normal`).classList.toggle('hidden', estaGerandoEste);
+                document.getElementById(`pdf-icon-${tipo}-loading`).classList.toggle('hidden', !estaGerandoEste);
+                document.getElementById(`pdf-btn-${tipo}-text`).textContent = estaGerandoEste ? 'Gerando...' : (tipo === 'cliente' ? 'PDF Cliente' : 'PDF Equipe');
+            });
+            const novaProposta = document.getElementById('btn-nova-proposta');
+            if (novaProposta) novaProposta.disabled = ocupado;
+            document.querySelectorAll('.input-calc').forEach(input => input.disabled = ocupado);
+        }
 
-        // SISTEMA DE GERAÇÃO DE PDF
-        function gerarPDF(tipo) {
+        function nomeSeguroArquivo(nome) {
+            return nome.normalize('NFKC').replace(/[\\/:*?"<>|\u0000-\u001F]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 80);
+        }
+
+        async function gerarPDF(tipo) {
+            if (exportandoPdf) return;
+            const erros = calcular();
+            if (erros.length) {
+                document.getElementById('validation-warning').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (typeof html2pdf !== 'function') {
+                const erroEl = document.getElementById('pdf-error');
+                erroEl.textContent = 'A biblioteca de PDF não carregou. Verifique a conexão e tente novamente.';
+                erroEl.classList.remove('hidden');
+                return;
+            }
+
+            exportandoPdf = true;
+            document.body.dataset.pdfTipo = tipo;
+            mudarEstadoBotoesPdf(true);
             const isCliente = tipo === 'cliente';
-            
-            const btnId = isCliente ? 'btn-gerar-pdf-cliente' : 'btn-gerar-pdf-interno';
-            const btn = document.getElementById(btnId);
-            
-            // Botão Loading
-            btn.disabled = true;
-            btn.classList.add('bg-slate-500');
-            document.getElementById(`pdf-icon-${tipo}-normal`).classList.add('hidden');
-            document.getElementById(`pdf-icon-${tipo}-loading`).classList.remove('hidden');
-            document.getElementById(`pdf-btn-${tipo}-text`).textContent = "Gerando...";
+            const mainContent = document.getElementById('pdf-content');
+            const template = document.getElementById('template-pdf-cliente');
+            const columns = document.getElementById('main-columns');
+            const erroEl = document.getElementById('pdf-error');
+            const mainDisplayOriginal = mainContent.style.display;
+            const templateClassOriginal = template.className;
+            const columnsClassOriginal = columns.className;
+            const bodyInternalOriginal = document.body.classList.contains('is-generating-pdf-interno');
+            const nome = nomeSeguroArquivo(document.getElementById('in-clienteNome').value);
+            const nomeArquivo = `${isCliente ? 'Orcamento' : 'Relatorio-Equipe'}${nome ? '-' + nome : ''}.pdf`;
+            erroEl.classList.add('hidden');
 
-            // Garante que os valores estão atualizados antes da foto
-            calculate();
-
-            setTimeout(() => {
-                let elementToPrint;
-                const mainContent = document.getElementById('pdf-content');
-                
+            try {
+                calcular();
+                atualizarDataProposta();
+                let elementoParaImprimir;
                 if (isCliente) {
-                    // Esconde o painel principal e exibe APENAS o papel timbrado para evitar PDF em branco
                     mainContent.style.display = 'none';
-                    elementToPrint = document.getElementById('template-pdf-cliente');
-                    elementToPrint.classList.remove('hidden');
-                    elementToPrint.classList.add('block');
+                    template.classList.remove('hidden');
+                    template.classList.add('block');
+                    elementoParaImprimir = template;
                 } else {
-                    // Configura o painel principal para print da equipe
-                    elementToPrint = document.getElementById('pdf-content');
                     document.body.classList.add('is-generating-pdf-interno');
-                    const columns = document.getElementById('main-columns');
                     columns.classList.remove('lg:grid-cols-2', 'grid');
                     columns.classList.add('flex', 'flex-col');
+                    elementoParaImprimir = mainContent;
                 }
 
-                let nomeCliente = document.getElementById('in-clienteNome').value.trim();
-                nomeCliente = nomeCliente ? `-${nomeCliente.replace(/\s+/g, '-')}` : '';
-                const nomeArquivo = isCliente ? `Orcamento${nomeCliente}.pdf` : `Relatorio-Equipe${nomeCliente}.pdf`;
-
-                const opt = {
-                    margin: isCliente ? [0, 0, 0, 0] : [10, 10, 10, 10], 
+                await new Promise(resolve => setTimeout(resolve, 180));
+                const opcoes = {
+                    margin: isCliente ? [0, 0, 0, 0] : [10, 10, 10, 10],
                     filename: nomeArquivo,
-                    image: { type: 'jpeg', quality: 1 },
-                    html2canvas: { scale: 2, useCORS: true, logging: false },
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                    pagebreak: { mode: ['avoid-all', 'css'] }
+                    pagebreak: { mode: ['css', 'legacy'], avoid: ['.break-inside-avoid'] }
                 };
-
-                // Um atraso minúsculo garante que o navegador desenhou o documento visível antes da foto
-                setTimeout(() => {
-                    html2pdf().set(opt).from(elementToPrint).save().then(() => {
-                        // Restaura Interface
-                        btn.disabled = false;
-                        btn.classList.remove('bg-slate-500');
-                        document.getElementById(`pdf-icon-${tipo}-normal`).classList.remove('hidden');
-                        document.getElementById(`pdf-icon-${tipo}-loading`).classList.add('hidden');
-                        document.getElementById(`pdf-btn-${tipo}-text`).textContent = isCliente ? "PDF Cliente" : "PDF Equipe";
-                        
-                        if (isCliente) {
-                            mainContent.style.display = ''; // Devolve o painel do aplicativo
-                            elementToPrint.classList.add('hidden');
-                            elementToPrint.classList.remove('block');
-                        } else {
-                            document.body.classList.remove('is-generating-pdf-interno');
-                            const columns = document.getElementById('main-columns');
-                            columns.classList.remove('flex', 'flex-col');
-                            columns.classList.add('lg:grid-cols-2', 'grid');
-                        }
-                    });
-                }, 150);
-            }, 100);
+                await html2pdf().set(opcoes).from(elementoParaImprimir).save();
+            } catch (erro) {
+                console.error('Falha ao gerar PDF:', erro);
+                erroEl.textContent = 'Não foi possível gerar o PDF. Confira sua conexão e tente novamente.';
+                erroEl.classList.remove('hidden');
+            } finally {
+                mainContent.style.display = mainDisplayOriginal;
+                template.className = templateClassOriginal;
+                columns.className = columnsClassOriginal;
+                if (!bodyInternalOriginal) document.body.classList.remove('is-generating-pdf-interno');
+                delete document.body.dataset.pdfTipo;
+                exportandoPdf = false;
+                mudarEstadoBotoesPdf(false);
+                calcular();
+            }
         }
 
+        restaurarDadosLocais();
+        document.querySelectorAll('.input-calc').forEach(input => {
+            input.addEventListener('input', calcular);
+            input.addEventListener('change', calcular);
+        });
         document.getElementById('btn-gerar-pdf-cliente').addEventListener('click', () => gerarPDF('cliente'));
         document.getElementById('btn-gerar-pdf-interno').addEventListener('click', () => gerarPDF('interno'));
+        document.getElementById('btn-nova-proposta').addEventListener('click', iniciarNovaProposta);
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+        atualizarDataProposta();
+        calcular();
     </script>
 </body>
 </html>
